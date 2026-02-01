@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Блокада Ленинграда: 872 дня борьбы за жизнь</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- OpenLayers CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v7.5.1/ol.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+
+        :root {
+            /* Нейтральные холодные серые тона */
+            --bg-light: #f5f5f5;
+            --bg-medium: #e8e8e8;
+            --bg-dark: #d8d8d8;
+            
+            /* Текст - нейтральные серые оттенки */
+            --text-dark: #333333;
+            --text-medium: #555555;
+            --text-light: #777777;
+            --text-lighter: #999999;
+            
+            /* Границы и разделители */
+            --border-dark: #666666;
+            --border-medium: #888888;
+            --border-light: #aaaaaa;
+            
+            /* Акцентный бордовый */
+            --accent-red: #8b0000;
+            --accent-red-medium: #a52a2a;
+            --accent-red-light: #c44;
+            
+            /* Нейтральные серые тона */
+            --gray-dark: #333333;
+            --gray-medium: #555555;
+            --gray-light: #777777;
+            
+            /* Тени */
+            --shadow-light: rgba(85, 85, 85, 0.1);
+            --shadow-medium: rgba(85, 85, 85, 0.2);
+            --shadow-dark: rgba(51, 51, 51, 0.3);
+            
+            /* Цвета для карты */
+            --map-bg: #e8e8e8;
+            --map-border: #aaaaaa;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-medium);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            background-image: 
+                linear-gradient(rgba(245, 245, 245, 0.95), rgba(245, 245, 245, 0.95)),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.03"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)"/></svg>');
+        }
+
+        /* Анимация медленного появления для тяжелого контента */
+        @keyframes fadeInSlow {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Шапка */
+        .hero {
+            background: 
+                linear-gradient(rgba(51, 51, 51, 0.85), rgba(51, 51, 51, 0.85)), 
+                url('images/Главная.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--bg-light);
+            padding: 0 20px;
+            position: relative;
+            border-bottom: 3px solid var(--accent-red);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 8px rgba(51, 51, 51, 0.5);
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--bg-light);
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .hero h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin-bottom: 2rem;
+            font-style: italic;
+            color: var(--bg-medium);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+            color: var(--accent-red);
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .scroll-down:hover {
+            opacity: 1;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);}
+            60% {transform: translateY(-7px);}
+        }
+
+        /* Эпиграф-слайдер */
+        .quote-slider {
+            background: 
+                linear-gradient(rgba(51, 51, 51, 0.85), rgba(51, 51, 51, 0.85)), 
+                url('images/для\ цитаты.jpg');
+            background-size: cover;
+            background-position: center;
+            padding: 70px 20px;
+            position: relative;
+            overflow: hidden;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .slider-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            height: 200px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            text-align: center;
+            color: var(--bg-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-text {
+            font-size: 1.8rem;
+            font-style: italic;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            font-weight: 300;
+            text-shadow: 1px 1px 3px rgba(51, 51, 51, 0.5);
+            color: var(--bg-light);
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .quote-text:before,
+        .quote-text:after {
+            content: '"';
+            color: var(--accent-red);
+            font-size: 2.5rem;
+            position: absolute;
+            opacity: 0.7;
+        }
+
+        .quote-text:before {
+            top: -10px;
+            left: 0;
+        }
+
+        .quote-text:after {
+            bottom: -20px;
+            right: 0;
+        }
+
+        .quote-source {
+            font-size: 1rem;
+            opacity: 0.8;
+            font-style: normal;
+            color: var(--border-light);
+            letter-spacing: 1px;
+        }
+
+        .slider-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--border-light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--accent-red);
+            transform: scale(1.3);
+        }
+
+        /* Основные разделы */
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeInSlow 1.5s ease forwards;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section:nth-child(n+3) {
+            animation-delay: 0.3s;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--text-dark);
+            position: relative;
+            padding-bottom: 15px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        /* Дневник Фаины */
+        .diary-entry {
+            background-color: var(--bg-medium);
+            border-left: 4px solid var(--accent-red);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px var(--shadow-medium);
+            border-radius: 0 5px 5px 0;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInSlow 2s ease;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .diary-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px var(--shadow-dark);
+        }
+
+        .diary-entry:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 95%, rgba(139, 0, 0, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .diary-date {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: var(--accent-red);
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .diary-quote {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .diary-note {
+            color: var(--text-light);
+            font-size: 1rem;
+            font-style: italic;
+            border-top: 1px solid var(--border-light);
+            padding-top: 15px;
+        }
+
+        .audio-player {
+            margin-top: 20px;
+            background-color: var(--bg-light);
+            padding: 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border-light);
+        }
+
+        .play-btn {
+            background-color: var(--accent-red);
+            color: var(--bg-light);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px var(--shadow-medium);
+        }
+
+        .play-btn:hover {
+            background-color: var(--accent-red-medium);
+            transform: scale(1.1);
+        }
+
+        /* Таймлайн */
+        .timeline-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .timeline-container:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-red), transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 60px;
+            width: 45%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 55%;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--accent-red);
+            z-index: 1;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.3);
+            border: 2px solid var(--bg-light);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -46px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -46px;
+        }
+
+        .timeline-content {
+            background-color: var(--bg-medium);
+            padding: 25px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px var(--shadow-medium);
+            border-top: 3px solid var(--accent-red);
+            transition: transform 0.3s;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+        }
+
+        .timeline-date {
+            font-family: 'Caveat', cursive;
+            font-size: 1.3rem;
+            color: var(--accent-red);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .timeline-text {
+            color: var(--text-dark);
+        }
+
+        .timeline-quote {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            font-style: italic;
+            margin-top: 15px;
+            padding-left: 15px;
+            border-left: 2px solid var(--accent-red);
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Интерактивная карта - OpenLayers версия */
+        .map-section {
+            background-color: var(--bg-medium);
+            border-radius: 5px;
+            padding: 50px 30px;
+            margin: 60px 0;
+            box-shadow: 0 5px 20px var(--shadow-medium);
+            border: 1px solid var(--border-light);
+        }
+
+        .map-title {
+            text-align: center;
+            color: var(--accent-red);
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            font-weight: 300;
+            position: relative;
+        }
+
+        .map-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 3px 15px var(--shadow-medium);
+        }
+
+        #interactive-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Стили для OpenLayers */
+        .ol-control {
+            background-color: rgba(245, 245, 245, 0.9) !important;
+            border: 2px solid var(--accent-red) !important;
+            border-radius: 4px !important;
+        }
+
+        .ol-control button {
+            background-color: var(--bg-light) !important;
+            color: var(--text-medium) !important;
+            font-size: 1.2rem !important;
+        }
+
+        .ol-control button:hover {
+            background-color: var(--accent-red) !important;
+            color: var(--bg-light) !important;
+        }
+
+        .ol-attribution {
+            background-color: rgba(245, 245, 245, 0.8) !important;
+            color: var(--text-light) !important;
+            font-size: 0.8rem !important;
+        }
+
+        .ol-attribution a {
+            color: var(--accent-red) !important;
+        }
+
+        /* Всплывающее окно */
+        .ol-popup {
+            position: absolute;
+            background-color: var(--bg-light);
+            box-shadow: 0 3px 10px var(--shadow-dark);
+            padding: 15px;
+            border-radius: 5px;
+            border: 2px solid var(--accent-red);
+            min-width: 250px;
+            max-width: 350px;
+            font-family: 'Georgia', serif;
+        }
+
+        .ol-popup-closer {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .ol-popup-content {
+            color: var(--text-dark);
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .ol-popup-title {
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 5px;
+        }
+
+        .ol-popup-quote {
+            font-style: italic;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            padding-left: 10px;
+            border-left: 2px solid var(--accent-red);
+            margin-top: 10px;
+        }
+
+        .ol-popup-coords {
+            font-size: 0.85rem;
+            color: var(--accent-red);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Панель управления картой */
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .map-btn {
+            background-color: var(--bg-light);
+            border: 2px solid var(--accent-red);
+            border-radius: 4px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px var(--shadow-medium);
+            transition: all 0.3s;
+        }
+
+        .map-btn:hover {
+            background-color: var(--accent-red);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px var(--shadow-dark);
+            color: var(--bg-light);
+        }
+
+        /* Легенда карты */
+        .map-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            background-color: var(--bg-light);
+            padding: 15px;
+            border-radius: 5px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid var(--border-light);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-light);
+            font-size: 0.8rem;
+            background-color: var(--accent-red);
+            border: 2px solid var(--bg-light);
+        }
+
+        .legend-text {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Инфографика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-medium);
+            padding: 30px 20px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 5px 15px var(--shadow-medium);
+            transition: transform 0.3s;
+            border-top: 4px solid var(--accent-red);
+            opacity: 0;
+            animation: fadeInSlow 1s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px var(--shadow-dark);
+        }
+
+        .stat-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            color: var(--accent-red);
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(139, 0, 0, 0.1);
+        }
+
+        .stat-desc {
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+
+        /* Истории врачей */
+        .stories-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .story-card {
+            background-color: var(--bg-medium);
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px var(--shadow-medium);
+            max-width: 350px;
+            transition: transform 0.3s;
+            opacity: 0;
+            animation: fadeInSlow 1s ease forwards;
+            border: 1px solid var(--border-light);
+        }
+
+        .story-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px var(--shadow-dark);
+        }
+
+        .story-header {
+            background-color: var(--accent-red);
+            color: var(--bg-light);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .story-name {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .story-role {
+            font-size: 1rem;
+            opacity: 0.9;
+            color: var(--bg-light);
+        }
+
+        .story-content {
+            padding: 25px;
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        /* Музей */
+        .museum-info {
+            background-color: var(--bg-medium);
+            padding: 40px;
+            border-radius: 5px;
+            margin-top: 40px;
+            box-shadow: 0 5px 15px var(--shadow-medium);
+            border: 1px solid var(--border-light);
+        }
+
+        .museum-info h3 {
+            color: var(--accent-red);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+        }
+
+        .museum-info p {
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .museum-info ul {
+            padding-left: 20px;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+        }
+
+        .museum-info li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 10px;
+        }
+
+        .museum-info li:before {
+            content: '•';
+            color: var(--accent-red);
+            position: absolute;
+            left: -10px;
+        }
+
+        /* Письмо в будущее */
+        .letter-container {
+            background-color: var(--bg-medium);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px var(--shadow-medium);
+            text-align: center;
+            border: 1px solid var(--border-light);
+        }
+
+        .letter-header {
+            margin-bottom: 30px;
+        }
+
+        .letter-header h3 {
+            color: var(--accent-red);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .letter-header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .letter-paper {
+            background: linear-gradient(to bottom, var(--bg-light), var(--bg-medium));
+            border: 1px solid var(--border-light);
+            border-radius: 5px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: inset 0 0 20px var(--shadow-light);
+        }
+
+        .letter-paper:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.05"><line x1="0" y1="20" x2="100" y2="20" stroke="%23555555" stroke-width="1"/><line x1="0" y1="40" x2="100" y2="40" stroke="%23555555" stroke-width="1"/><line x1="0" y1="60" x2="100" y2="60" stroke="%23555555" stroke-width="1"/><line x1="0" y1="80" x2="100" y2="80" stroke="%23555555" stroke-width="1"/></svg>');
+            pointer-events: none;
+        }
+
+        #future-letter {
+            width: 100%;
+            height: 150px;
+            border: none;
+            background: transparent;
+            resize: none;
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            outline: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        #future-letter::placeholder {
+            color: var(--text-lighter);
+            opacity: 0.7;
+        }
+
+        .letter-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--text-lighter);
+            margin-top: 10px;
+        }
+
+        .send-letter-btn {
+            background-color: var(--accent-red);
+            color: var(--bg-light);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+            box-shadow: 0 3px 10px var(--shadow-medium);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .send-letter-btn:hover {
+            background-color: var(--accent-red-medium);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px var(--shadow-dark);
+        }
+
+        .letter-success {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: var(--bg-light);
+            border-radius: 5px;
+            animation: fadeIn 1s ease;
+            border: 1px solid var(--border-light);
+        }
+
+        .letter-success p {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        /* Анимация конверта */
+        .envelope-animation {
+            width: 100px;
+            height: 80px;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .envelope {
+            width: 100px;
+            height: 60px;
+            background-color: var(--accent-red);
+            position: relative;
+            border-radius: 5px;
+            animation: envelopeClose 0.5s ease forwards;
+        }
+
+        .envelope:before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 30px solid var(--accent-red);
+        }
+
+        .paper {
+            width: 90px;
+            height: 50px;
+            background-color: var(--bg-light);
+            position: absolute;
+            top: 15px;
+            left: 5px;
+            border-radius: 3px;
+            transform-origin: top center;
+            animation: paperFold 1s ease 0.5s forwards;
+            z-index: 1;
+            border: 1px solid var(--border-light);
+        }
+
+        @keyframes paperFold {
+            0% {
+                transform: translateY(0) rotateX(0);
+            }
+            50% {
+                transform: translateY(-20px) rotateX(180deg);
+            }
+            100% {
+                transform: translateY(-40px) rotateX(180deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes envelopeClose {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(0.8);
+            }
+        }
+
+        /* Кнопки навигации */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background-color: var(--bg-medium);
+            color: var(--text-dark);
+            border: 1px solid var(--border-light);
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--accent-red);
+            color: var(--bg-light);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px var(--shadow-medium);
+            border-color: var(--accent-red);
+        }
+
+        /* Анимации для карточек */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .life-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px var(--shadow-dark);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стили для завершающего раздела */
+        .conclusion-section {
+            padding: 100px 20px;
+            background: 
+                linear-gradient(rgba(245, 245, 245, 0.98), rgba(245, 245, 245, 0.98)),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.02"><path d="M0,50 Q25,25 50,50 T100,50" stroke="%238b0000" fill="none" stroke-width="1"/></svg>');
+            position: relative;
+            overflow: hidden;
+            margin-top: 60px;
+            border-top: 1px solid rgba(139, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(139, 0, 0, 0.1);
+        }
+
+        .conclusion-section:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .conclusion-section:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .conclusion-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            animation: fadeInSlow 1.5s ease forwards;
+            opacity: 0;
+            animation-delay: 0.3s;
+        }
+
+        .main-quote {
+            text-align: center;
+            margin-bottom: 70px;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .main-quote:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .main-quote:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .main-quote-text {
+            font-family: 'Georgia', serif;
+            font-size: 2.4rem;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            position: relative;
+            display: inline-block;
+            padding: 0 10px;
+            font-style: italic;
+        }
+
+        .quote-author {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            letter-spacing: 1px;
+            margin-top: 20px;
+            font-style: normal;
+            position: relative;
+            padding-top: 15px;
+        }
+
+        .quote-author:before {
+            content: '—';
+            margin-right: 8px;
+            color: var(--accent-red);
+        }
+
+        .conclusion-text {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .conclusion-block {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 50px 40px;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 50px;
+            border: 1px solid rgba(139, 0, 0, 0.1);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .conclusion-block:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-red-medium), var(--accent-red));
+        }
+
+        .conclusion-block:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .conclusion-paragraph {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            position: relative;
+            font-weight: 300;
+        }
+
+        .conclusion-paragraph:last-child {
+            margin-bottom: 0;
+        }
+
+        .conclusion-highlight {
+            color: var(--accent-red);
+            font-weight: 400;
+            position: relative;
+        }
+
+        .conclusion-highlight:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-red), transparent);
+        }
+
+        .conclusion-final {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--text-dark);
+            text-align: center;
+            padding: 40px;
+            margin: 60px 0;
+            position: relative;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .conclusion-final:before {
+            content: '❝';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 3rem;
+            color: var(--accent-red);
+            opacity: 0.3;
+            font-family: 'Georgia', serif;
+        }
+
+        .conclusion-final:after {
+            content: '❞';
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 3rem;
+            color: var(--accent-red);
+            opacity: 0.3;
+            font-family: 'Georgia', serif;
+        }
+
+        .sources-info {
+            background-color: var(--bg-light);
+            padding: 40px;
+            border-radius: 5px;
+            margin-top: 70px;
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sources-info:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-red-medium), var(--accent-red));
+        }
+
+        .sources-title {
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .sources-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 1px;
+            background-color: var(--accent-red);
+        }
+
+        .sources-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            color: var(--text-dark);
+        }
+
+        .source-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .source-item:hover {
+            transform: translateX(5px);
+            background-color: rgba(255, 255, 255, 0.9);
+            border-left: 3px solid var(--accent-red);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .source-icon {
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .source-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-medium);
+        }
+
+        .memory-message {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(139, 0, 0, 0.1);
+            color: var(--text-medium);
+            font-size: 1.1rem;
+            font-style: italic;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        .memory-message:before {
+            content: '★';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            background-color: var(--bg-light);
+            padding: 0 20px;
+            color: var(--accent-red);
+        }
+
+        @media (max-width: 768px) {
+            .conclusion-section {
+                padding: 60px 20px;
+            }
+            
+            .main-quote-text {
+                font-size: 1.8rem;
+            }
+            
+            .main-quote {
+                margin-bottom: 50px;
+                padding: 30px 15px;
+            }
+            
+            .conclusion-block {
+                padding: 35px 25px;
+            }
+            
+            .conclusion-paragraph {
+                font-size: 1.2rem;
+            }
+            
+            .conclusion-final {
+                font-size: 1.3rem;
+                padding: 30px 20px;
+                margin: 40px 0;
+            }
+            
+            .conclusion-final:before,
+            .conclusion-final:after {
+                font-size: 2rem;
+            }
+            
+            .conclusion-final:before {
+                top: 5px;
+                left: 10px;
+            }
+            
+            .conclusion-final:after {
+                bottom: 5px;
+                right: 10px;
+            }
+            
+            .sources-info {
+                padding: 30px 20px;
+            }
+            
+            .sources-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-quote-text {
+                font-size: 1.6rem;
+            }
+            
+            .conclusion-block {
+                padding: 25px 20px;
+            }
+            
+            .conclusion-paragraph {
+                font-size: 1.1rem;
+            }
+            
+            .conclusion-final {
+                font-size: 1.2rem;
+                padding: 25px 15px;
+            }
+            
+            .memory-message {
+                font-size: 1rem;
+            }
+        }
+
+        /* Футер */
+        footer {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 3px solid var(--accent-red);
+        }
+
+        .quote-block {
+            font-size: 1.5rem;
+            font-style: italic;
+            margin-bottom: 30px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.8;
+            color: var(--text-dark);
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .quote-block:before,
+        .quote-block:after {
+            content: '"';
+            color: var(--accent-red);
+            font-size: 2rem;
+            position: absolute;
+            opacity: 0.7;
+        }
+
+        .quote-block:before {
+            top: -10px;
+            left: 0;
+        }
+
+        .quote-block:after {
+            bottom: -20px;
+            right: 0;
+        }
+
+        .conclusion {
+            font-size: 1.2rem;
+            max-width: 900px;
+            margin: 30px auto;
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+
+        .conclusion p {
+            margin-bottom: 20px;
+        }
+
+        /* Приглушенные блоки для тяжелого контента */
+        .heavy-content {
+            background-color: var(--bg-light);
+            border-left-color: var(--gray-medium);
+            color: var(--text-light);
+        }
+
+        .heavy-content .diary-date,
+        .heavy-content .timeline-date {
+            color: var(--gray-medium);
+        }
+
+        .heavy-content .diary-quote,
+        .heavy-content .timeline-text {
+            color: var(--text-light);
+        }
+
+        /* Стили для дополнительных элементов на странице */
+        h3, h4 {
+            color: var(--text-dark);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section {
+                padding: 50px 20px;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .quote-text {
+                font-size: 1.5rem;
+            }
+            
+            .timeline-container:before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                left: 0 !important;
+                padding-left: 70px;
+            }
+            
+            .timeline-item:nth-child(odd) .timeline-dot,
+            .timeline-item:nth-child(even) .timeline-dot {
+                left: 20px;
+            }
+            
+            .museum-info {
+                padding: 25px;
+            }
+            
+            .letter-container {
+                padding: 25px;
+            }
+            
+            .letter-header h3 {
+                font-size: 1.5rem;
+            }
+            
+            .diary-quote, .timeline-quote {
+                font-size: 1.3rem;
+            }
+            
+            .slider-container {
+                height: 220px;
+            }
+            
+            .map-container {
+                height: 400px;
+            }
+            
+            .map-legend {
+                gap: 20px;
+                padding: 12px;
+            }
+            
+            .legend-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .quote-text {
+                font-size: 1.2rem;
+            }
+            
+            .letter-container {
+                padding: 20px;
+            }
+            
+            .diary-quote, .timeline-quote {
+                font-size: 1.1rem;
+            }
+            
+            .slider-container {
+                height: 250px;
+            }
+            
+            .map-container {
+                height: 350px;
+            }
+            
+            .map-legend {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка с героем -->
+    <section class="hero" id="hero">
+        <h1>Блокада Ленинграда: борьба за жизнь</h1>
+        <p class="hero-subtitle">Подвиг врачей, медсестёр и учёных, которые спасали город в аду голода, холода и обстрелов</p>
+        <a href="#video" class="scroll-down">
+            <i class="fas fa-chevron-down"></i>
+        </a>
+    </section>
+
+    <!-- Видео с атмосферой блокадного Ленинграда -->
+    <section class="section" id="video">
+        <h2 class="section-title">Сквозь шепот надежды и гул обстрелов</h2>
+        
+        <div style="max-width: 900px; margin: 0 auto;">
+            <!-- Видеоплеер -->
+            <div style="position: relative; width: 100%; padding-bottom: 56.25%; background-color: var(--bg-dark); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px var(--shadow-dark);">
+                <video 
+                    id="blockade-video" 
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" 
+                    poster="images/Для видео.jpg"
+                    controls
+                    preload="metadata"
+                >
+                    <source src="videos/Блокада Ленинграда_дневник.mp4" type="video/mp4">
+                    Ваш браузер не поддерживает видео тег.
+                </video>
+                
+                <!-- Заставка видео -->
+                <div id="video-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; cursor: pointer; transition: opacity 0.5s;">
+                    <div style="font-size: 4rem; margin-bottom: 20px; color: var(--accent-red);">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div style="font-size: 1.8rem; margin-bottom: 15px; text-align: center; padding: 0 20px;">
+                        Как это было — словами медсестры, делившей свой хлеб с ранеными
+                    </div>
+                    <div style="font-size: 1.1rem; opacity: 0.8; text-align: center; padding: 0 20px;">
+                        По мотивам дневника Фаины Прусовой
+                    </div>
+                    <div style="margin-top: 30px; font-size: 0.9rem; opacity: 0.6;">
+                        Нажмите для воспроизведения
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Описание под видео -->
+            <div style="margin-top: 30px; text-align: center;">
+                <p style="color: var(--text-medium); font-size: 1.1rem; margin-bottom: 20px; line-height: 1.6;">
+                    Видео создано на основе реальных записей из дневника Фаины Прусовой, 
+                    медсестры больницы им. Софьи Перовской, пережившей всю блокаду.
+                </p>
+                
+                <!-- Ссылка на оригинальный дневник -->
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-light);">
+                    <a href="https://www.groupmmc.ru/upload/iblock/9d4/puy9gtjt9zwg4de62ua45qba72nbkkmv.pdf" 
+                    target="_blank"
+                    style="display: inline-flex; align-items: center; gap: 8px; 
+                            color: var(--accent-red); text-decoration: none; font-size: 1rem;
+                            padding: 8px 16px; border: 1px solid var(--accent-red); border-radius: 5px;
+                            transition: all 0.3s;"
+                    onmouseover="this.style.backgroundColor='var(--accent-red)'; this.style.color='white';"
+                    onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--accent-red)';">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>Оригинальный дневник Фаины Прусовой</span>
+                    </a>
+                    <p style="color: var(--text-light); font-size: 0.9rem; margin-top: 10px; font-style: italic;">
+                        Откроется в новом окне
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Таймлайн -->
+    <section class="section" id="timeline">
+        <h2 class="section-title">Хроника выживания и подвига</h2>
+        
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Июль 1941</div>
+                    <div class="timeline-text">Первая запись в дневнике Фаины Прусовой. Дети отправлены рыть окопы, раненые поступают в больницу непрерывным потоком.</div>
+                    <div class="timeline-quote">«Раненые плачут, стонут, просят пить. Так жаль их. Кипятим все время для них чай.»</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Август-сентябрь 1941</div>
+                    <div class="timeline-text">Прервано железнодорожное сообщение. Начало блокады. Массированные бомбардировки.</div>
+                    <div class="timeline-quote">«Вылетели все стекла. Печи испортились. Голодаем. Мерзнем. Сидим в темноте.»</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Октябрь-ноябрь 1941</div>
+                    <div class="timeline-text">Открыта Дорога жизни через Ладожское озеро. Снижение норм хлеба до 125 г. Появление диагноза «алиментарная дистрофия».</div>
+                    <div class="timeline-quote">«Мы верим, что теперь с голоду не умрем.»</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Зима 1941-1942: "Смертное время"</div>
+                    <div class="timeline-text">Температура до -30°C. Больницы без отопления. Врачи работают при коптилках. Фёдор Углов проводит операции лезвием для бритвы.</div>
+                    <div class="timeline-quote">«Спим в платках, в муфте и просто замерзаем.»</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Январь 1942: Потери</div>
+                    <div class="timeline-text">Умирает муж Фаины, отобравший хлеб. Резкий рост смертности от дистрофии. Создание «стационаров для дистрофиков».</div>
+                    <div class="timeline-quote">«Я пришел без хлеба, теперь не выжить.»</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Весна 1942: Борьба за жизнь</div>
+                    <div class="timeline-text">Фёдор Машанский вводит «санитарный террор». Прививки от тифа детям с 2 лет. Производство хвойного отвара против цинги.</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">1942: Наука в блокаде</div>
+                    <div class="timeline-text">Выращена первая культура плесени для отечественного пенициллина. Сфагнум заменяет вату. Заготовка 144 тонн крови для фронта.</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-date">Январь 1943: Прорыв</div>
+                    <div class="timeline-text">Прорыв блокады! Радость, слёзы, музыка по радио. В больницах продолжают спасать — но уже с надеждой.</div>
+                    <div class="timeline-quote">«Не знаю, что и делать от счастья. Мы спасены.»</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Интерактивная карта -->
+    <section class="section" id="map">
+        <div class="map-section">
+            <h2 class="map-title">Здесь была война: география блокады</h2>
+            
+            <div class="map-container">
+                <!-- Панель управления картой -->
+                <div class="map-controls">
+                    <button class="map-btn" id="reset-view" title="Сбросить вид">
+                        <i class="fas fa-home"></i>
+                    </button>
+                    <button class="map-btn" id="show-all" title="Показать все метки">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                
+                <!-- Контейнер для интерактивной карты -->
+                <div id="interactive-map"></div>
+                
+                <!-- Всплывающее окно -->
+                <div id="popup" class="ol-popup" style="display: none;">
+                    <a href="#" id="popup-closer" class="ol-popup-closer">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div id="popup-content"></div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px; color: var(--text-light); font-style: italic;">
+                Кликните на метки, чтобы узнать подробности.
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Эпиграф-слайдер -->
+    <section class="quote-slider" id="epigraph">
+        <div class="slider-container">
+            <div class="slide active">
+                <div class="quote-text">Я не геройствую. Я просто живу.</div>
+                <div class="quote-source">Из блокадного дневника</div>
+            </div>
+            <div class="slide">
+                <div class="quote-text">Смерть хозяйничает в городе. Люди умирают, и умирают. Сперва удивляешься, потом привыкаешь...</div>
+                <div class="quote-source">Из письма блокадника</div>
+            </div>
+            <div class="slide">
+                <div class="quote-text">Сегодня снова делила хлеб на троих: мне, раненому бойцу и воробью за окном. Если не поделюсь — не выживу.</div>
+                <div class="quote-source">По мотивам блокадных дневников</div>
+            </div>
+            <div class="slide">
+                <div class="quote-text">Мы не молились о победе. Мы молились о краюшке хлеба и о том, чтобы не сойти с ума.</div>
+                <div class="quote-source">Воспоминания блокадника</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Подвиг медиков - улучшенная версия с чередующимися блоками -->
+    <section class="section" id="heroism">
+        <h2 class="section-title">Подвиг блокадной медицины</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">872</div>
+                <div class="stat-desc">дня блокады</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number">144 т</div>
+                <div class="stat-desc">крови сдано для фронта</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number">96 000</div>
+                <div class="stat-desc">детей родилось в блокаду</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number">80%</div>
+                <div class="stat-desc">выживших перенесли дистрофию</div>
+            </div>
+        </div>
+        
+        <h3 style="text-align: center; margin: 60px 0 30px; color: var(--accent-red); font-size: 1.8rem;">«Спасти любой ценой!»</h3>
+        
+        <!-- Фёдор Углов - фото слева, текст справа -->
+        <div class="doctor-story" style="display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 80px; align-items: center; background-color: var(--bg-medium); padding: 40px; border-radius: 5px; box-shadow: 0 5px 15px var(--shadow-medium); border-left: 5px solid var(--accent-red);">
+            <!-- Фото/портрет слева -->
+            <div class="doctor-photo" style="flex: 0 0 250px;">
+                <div style="width: 100%; height: 300px; background: linear-gradient(135deg, rgba(139, 0, 0, 0.1), rgba(139, 0, 0, 0.3)); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--accent-red); border: 2px solid rgba(139, 0, 0, 0.2); position: relative; overflow: hidden;">
+                    <!-- ВАША ФОТОГРАФИЯ ФЁДОРА УГЛОВА -->
+                    <img src="images/Федор Углов.jpg" alt="Фёдор Углов" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.6)); z-index: 1;"></div>
+                    <div style="position: absolute; bottom: 10px; left: 10px; background-color: var(--accent-red); color: white; padding: 3px 10px; border-radius: 3px; font-size: 0.8rem; z-index: 2;">
+                        Федор Углов
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Текст справа -->
+            <div class="doctor-text" style="flex: 1; min-width: 300px;">
+                <h4 style="color: var(--accent-red); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid rgba(139, 0, 0, 0.3);">
+                    «Попадёшь к Углову — есть шанс выжить»
+                </h4>
+                
+                <div style="color: var(--text-dark); line-height: 1.7; margin-bottom: 20px;">
+                    <p>В блокадном Ленинграде эта фраза стала символом надежды для сотен раненых бойцов. <strong>Фёдор Углов провёл все 872 дня блокады</strong> у операционного стола в госпитале на Суворовском проспекте.</p>
+                    
+                    <p style="margin-top: 15px;">Его подвиг — не в единичных случаях, а в <strong>ежедневном героизме</strong>:
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Оперировал <strong>лезвием для безопасной бритвы</strong>, когда снаряды сбивали скальпель с рук</li>
+                        <li>Проводил операции при свете <strong>коптилки и керосиновой лампы</strong></li>
+                        <li>Работал по 18-20 часов в сутки, сам страдая от голода и болезней</li>
+                        <li>Вёл <strong>дневник блокадного хирурга</strong>, ставший основой книги «Сердце хирурга»</li>
+                    </ul>
+                    </p>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background-color: rgba(139, 0, 0, 0.05); border-left: 3px solid var(--accent-red); border-radius: 0 5px 5px 0;">
+                        <div style="font-style: italic; color: var(--text-dark);">
+                            Скальпель упал на пол. «Тогда дайте лезвие для безопасной бритвы, но скорее!» — так Углов спасал раненого во время артобстрела, когда стены операционной тряслись от взрывов.
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 20px;">После войны Фёдор Углов вошёл в <strong>Книгу рекордов Гиннесса</strong> как самый долгопрактикующий хирург планеты, проведя свою последнюю операцию накануне 100-летия.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Фаина Прусова - текст слева, фото справа -->
+        <div class="doctor-story" style="display: flex; flex-wrap: wrap-reverse; gap: 40px; margin-bottom: 80px; align-items: center; background-color: var(--bg-medium); padding: 40px; border-radius: 5px; box-shadow: 0 5px 15px var(--shadow-medium); border-left: 5px solid var(--accent-red);">
+            <!-- Текст слева -->
+            <div class="doctor-text" style="flex: 1; min-width: 300px;">
+                <h4 style="color: var(--accent-red); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid rgba(139, 0, 0, 0.3);">
+                    Дневник как оружие против безысходности
+                </h4>
+                
+                <div style="color: var(--text-dark); line-height: 1.7; margin-bottom: 20px;">
+                    <p><strong>Фаина Прусова</strong>, медсестра больницы им. Софьи Перовской, оставила потомкам один из самых пронзительных документов блокады — свой дневник. Её записи — это история не только медицинской помощи, но и <strong>борьбы за человеческое достоинство</strong> в нечеловеческих условиях.</p>
+                    
+                    <p style="margin-top: 15px;">В её дневнике — вся правда блокады:
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Как она делила свои <strong>125 граммов хлеба</strong> с ранеными бойцами</li>
+                        <li>Как после разрушения дома на Марсовом поле продолжала ходить на работу</li>
+                        <li>Как учила детей: «<strong>Кто ходит — будет жить</strong>»</li>
+                        <li>Как вязала в подвалах во время бомбежек, чтобы не сойти с ума</li>
+                    </ul>
+                    </p>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background-color: rgba(139, 0, 0, 0.05); border-left: 3px solid var(--accent-red); border-radius: 0 5px 5px 0;">
+                        <div style="font-style: italic; color: var(--text-dark);">
+                            «Мы не одичали, не сходим с ума, живем культурно», — писала Фаина Александровна в самые страшные дни зимы 1941-1942, когда город съедал кошек и собак, а на улицах лежали неубранные трупы.
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 20px;">Дети Фаины Прусовой также стали медиками и прошли войну. Её сын Борис — военным врачом, дочь Надя — санинструктором на передовой. Дневник Фаины Прусовой позже использовался при создании <strong>«Блокадной книги» Даниила Гранина и Алеся Адамовича</strong>.</p>
+                </div>
+            </div>
+            
+            <!-- Фото/портрет справа -->
+            <!-- Фото/портрет справа -->
+            <div class="doctor-photo" style="flex: 0 0 250px;">
+                <div style="width: 100%; height: 300px; background: linear-gradient(135deg, rgba(139, 0, 0, 0.1), rgba(139, 0, 0, 0.3)); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--accent-red); border: 2px solid rgba(139, 0, 0, 0.2); position: relative; overflow: hidden;">
+                    <!-- ВАША ФОТОГРАФИЯ ФАИНЫ ПРУСОВОЙ -->
+                    <img src="images/Фаина Прусова.png" alt="Фаина Прусова" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.6)); z-index: 1;"></div>
+                    <div style="position: absolute; bottom: 10px; right: 10px; background-color: var(--accent-red); color: white; padding: 3px 10px; border-radius: 3px; font-size: 0.8rem; z-index: 2;">
+                        Фаина Прусова
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Фёдор Машанский - фото слева, текст справа -->
+        <div class="doctor-story" style="display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 60px; align-items: center; background-color: var(--bg-medium); padding: 40px; border-radius: 5px; box-shadow: 0 5px 15px var(--shadow-medium); border-left: 5px solid var(--accent-red);">
+            <!-- Фото/портрет слева -->
+            <div class="doctor-photo" style="flex: 0 0 250px;">
+                <div style="width: 100%; height: 300px; background: linear-gradient(135deg, rgba(139, 0, 0, 0.1), rgba(139, 0, 0, 0.3)); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--accent-red); border: 2px solid rgba(139, 0, 0, 0.2); position: relative; overflow: hidden;">
+                    <!-- ВАША ФОТОГРАФИЯ ФЁДОРА МАШАНСКОГО -->
+                    <img src="images/Федор Машанский.jpg" alt="Фёдор Машанский" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.6)); z-index: 1;"></div>
+                    <div style="position: absolute; bottom: 10px; left: 10px; background-color: var(--accent-red); color: white; padding: 3px 10px; border-radius: 3px; font-size: 0.8rem; z-index: 2;">
+                        Федор Машанский
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Текст справа -->
+            <div class="doctor-text" style="flex: 1; min-width: 300px;">
+                <h4 style="color: var(--accent-red); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid rgba(139, 0, 0, 0.3);">
+                    «Санитарный террор» как спасение города
+                </h4>
+                
+                <div style="color: var(--text-dark); line-height: 1.7; margin-bottom: 20px;">
+                    <p>В <strong>апреле 1942 года</strong>, в самые страшные дни блокады, <strong>Фёдор Машанский</strong> возглавил Ленгорздравотдел. Перед ним стояла невыполнимая задача: остановить эпидемии в городе, где не было воды, тепла, лекарств, а люди умирали от голода тысячами.</p>
+                    
+                    <p style="margin-top: 15px;">Машанский ввёл систему <strong>«санитарного террора»</strong> — жёстких, но необходимых мер:
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li><strong>Массовая вакцинация от тифа</strong> — привиты дети с 2 лет, впервые в СССР</li>
+                        <li>Восстановление и расширение сети лечебных учреждений</li>
+                        <li>Организация <strong>стационаров для дистрофиков</strong></li>
+                        <li>Жёсткий контроль за санитарным состоянием города</li>
+                    </ul>
+                    </p>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background-color: rgba(139, 0, 0, 0.05); border-left: 3px solid var(--accent-red); border-radius: 0 5px 5px 0;">
+                        <div style="font-style: italic; color: var(--text-dark);">
+                            «Многие тысячи ленинградцев были спасены от смерти в результате мероприятий органов здравоохранения под руководством товарища Машанского Ф. И.» — из наградного листа на Орден Отечественной войны I степени, 1945 год.
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 20px;">Параллельно с руководством здравоохранением города, Машанский продолжал работать как <strong>нейрохирург</strong>, спасая сотни раненых бойцов. Его энергия и организаторский талант стали одним из ключевых факторов, предотвративших массовые эпидемии в блокадном Ленинграде.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Наука в условиях апокалипсиса: Жизнь, которая не остановилась -->
+        
+        <!-- Декоративный элемент -->
+        <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(139, 0, 0, 0.1) 0%, transparent 70%); border-radius: 50%; z-index: 1;"></div>
+            
+        <h3 style="color: var(--accent-red); text-align: center; margin-bottom: 20px; font-size: 2.2rem; position: relative; z-index: 2; font-weight: 300; letter-spacing: 1px;">
+            <i class="fas fa-heartbeat" style="margin-right: 15px; opacity: 0.8;"></i>Жизнь, которая не остановилась
+        </h3>
+            
+        <p style="text-align: center; max-width: 800px; margin: 0 auto 50px; color: var(--text-dark); line-height: 1.8; font-size: 1.2rem; position: relative; z-index: 2; font-style: italic; padding: 0 20px;">
+            В условиях, когда каждый следующий день мог стать последним, ленинградцы не просто выживали — они продолжали жить. Работать. Создавать. Думать о будущем.
+        </p>
+            
+        <!-- Мозаика подвигов -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px; position: relative; z-index: 2;">
+                
+            <!-- Карточка 1: Хвойный отвар -->
+            <div class="life-card" style="background-color: var(--bg-light); border-radius: 5px; padding: 30px; box-shadow: 0 8px 20px var(--shadow-medium); transition: all 0.4s; border-top: 5px solid var(--accent-red); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; right: 0; width: 80px; height: 80px; background-color: rgba(139, 0, 0, 0.1); border-radius: 0 0 0 80px;"></div>
+                <div style="font-size: 3rem; color: var(--accent-red); margin-bottom: 20px; text-align: center; opacity: 0.9;">
+                    <i class="fas fa-tree"></i>
+                </div>
+                <h4 style="color: var(--text-dark); margin-bottom: 15px; text-align: center; font-size: 1.4rem;">Витамины из хвои</h4>
+                <p style="color: var(--text-dark); margin-bottom: 20px; line-height: 1.7;">
+                    Когда цинга начала косить ослабевших ленинградцев, учёные вспомнили старый народный рецепт. В лесу за Пискарёвкой собирали хвойные ветки, заливали уксусной кислотой — и получался спасительный напиток, богатый витамином С.
+                </p>
+                <div style="padding: 15px; background-color: rgba(139, 0, 0, 0.05); border-radius: 5px; margin-top: 20px;">
+                    <div style="font-style: italic; color: var(--text-dark); font-size: 0.95rem; display: flex; align-items: flex-start;">
+                        <i class="fas fa-quote-left" style="color: var(--accent-red); margin-right: 10px; margin-top: 5px;"></i>
+                        <span>«Всего 100 граммов в день — и человек мог держаться на ногах. Мы спасли тысячи жизней тем, что не побоялись попробовать»</span>
+                    </div>
+                </div>
+            </div>
+                
+            <!-- Карточка 2: Система питания для дистрофиков -->
+            <div class="life-card" style="background-color: var(--bg-light); border-radius: 5px; padding: 30px; box-shadow: 0 8px 20px var(--shadow-medium); transition: all 0.4s; border-top: 5px solid var(--accent-red); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; right: 0; width: 80px; height: 80px; background-color: rgba(139, 0, 0, 0.1); border-radius: 0 0 0 80px;"></div>
+                <div style="font-size: 3rem; color: var(--accent-red); margin-bottom: 20px; text-align: center; opacity: 0.9;">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h4 style="color: var(--text-dark); margin-bottom: 15px; text-align: center; font-size: 1.4rem;">Система спасения дистрофиков</h4>
+                <p style="color: var(--text-dark); margin-bottom: 20px; line-height: 1.7;">
+                    Доктор Александр Долин разработал <strong>систему дробного питания</strong> для дистрофиков — 6 раз в день малыми порциями. Основанная на исследованиях Ивана Павлова, эта методика учитывала, что желудок истощённого человека работает интенсивнее и требует особого подхода. Система спасла десятки тысяч ленинградцев.
+                </p>
+            </div>
+                
+            <!-- Карточка 3: Пенициллин -->
+            <div class="life-card" style="background-color: var(--bg-light); border-radius: 5px; padding: 30px; box-shadow: 0 8px 20px var(--shadow-medium); transition: all 0.4s; border-top: 5px solid var(--accent-red); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; right: 0; width: 80px; height: 80px; background-color: rgba(139, 0, 0, 0.1); border-radius: 0 0 0 80px;"></div>
+                <div style="font-size: 3rem; color: var(--accent-red); margin-bottom: 20px; text-align: center; opacity: 0.9;">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h4 style="color: var(--text-dark); margin-bottom: 15px; text-align: center; font-size: 1.4rem;">Первый советский пенициллин</h4>
+                <p style="color: var(--text-dark); margin-bottom: 20px; line-height: 1.7;">
+                    Марина Гликина в полузамёрзшей лаборатории нашла нужный штамм плесени и вырастила культуру для первого отечественного антибиотика. Благодаря ей смертность от гангрены сократилась вдвое.
+                </p>
+                <div style="padding: 15px; background-color: rgba(139, 0, 0, 0.05); border-radius: 5px; margin-top: 20px;">
+                    <div style="font-size: 0.9rem; color: var(--text-dark);">
+                        <i class="fas fa-check-circle" style="color: var(--accent-red); margin-right: 8px;"></i>
+                        <strong>Результат:</strong> тысячи спасённых жизней раненых
+                    </div>
+                </div>
+            </div>
+        </div>
+            
+        <!-- Истории героев -->
+        <div style="background-color: rgba(139, 0, 0, 0.05); padding: 40px; border-radius: 5px; margin-top: 40px; border-left: 5px solid var(--accent-red); position: relative; z-index: 2;">
+            <h4 style="color: var(--accent-red); margin-bottom: 25px; text-align: center; font-size: 1.5rem;">
+                <i style="margin-right: 10px;"></i>Они не жаловались. Они работали.
+            </h4>
+                
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <div style="background-color: var(--accent-red); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0; font-size: 1.2rem;">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: bold; color: var(--text-dark); margin-bottom: 5px;">Научные конференции</div>
+                        <div style="font-size: 0.95rem; color: var(--text-dark);">Весной 1942 года, в разгар голода, врачи собирались на медицинские конференции, обсуждали новые методы лечения и делились опытом.</div>
+                    </div>
+                </div>
+                    
+                <div style="display: flex; align-items: flex-start;">
+                    <div style="background-color: var(--accent-red); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0; font-size: 1.2rem;">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: bold; color: var(--text-dark); margin-bottom: 5px;">Защита диссертаций</div>
+                        <div style="font-size: 0.95rem; color: var(--text-dark);">Хирург Фёдор Углов работал над докторской диссертацией «Резекция лёгких» прямо во время блокады, между операциями.</div>
+                    </div>
+                </div>
+                    
+                <div style="display: flex; align-items: flex-start;">
+                    <div style="background-color: var(--accent-red); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0; font-size: 1.2rem;">
+                        <i class="fas fa-syringe"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: bold; color: var(--text-dark); margin-bottom: 5px;">Массовая вакцинация</div>
+                        <div style="font-size: 0.95rem; color: var(--text-dark);">Профессор Фёдор Машанский ввёл прививки от тифа для детей с 2 лет, предотвратив эпидемии. Этот опыт позже распространился по всей стране.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Дорога жизни -->
+    <section class="section" id="road-of-life">
+        <h2 class="section-title">Дорога жизни: эвакуация и помощь</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 40px;">
+            <!-- Полуторка с фото и фактами -->
+            <div style="background-color: var(--bg-medium); padding: 30px; border-radius: 5px; box-shadow: 0 5px 15px var(--shadow-medium); text-align: center;">
+                <div style="position: relative; height: 250px; margin-bottom: 20px;">
+                    <!-- Фото полуторки -->
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%); border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden;">
+                        <!-- ВАША ФОТОГРАФИЯ ПОЛУТОРКИ -->
+                        <img src="images/Полуторка.jpg" alt="Полуторка ГАЗ-АА" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.4));"></div>
+                        <div style="position: absolute; bottom: 10px; right: 10px; background-color: var(--accent-red); color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; z-index: 2;">
+                            Санитарный автомобиль ГАЗ-АА
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Цифры и факты -->
+                <div style="text-align: left;">
+                    <div style="display: flex; align-items: flex-start; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light);">
+                        <div style="background-color: var(--accent-red); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--text-dark);">Более 20 000 человек</div>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Вывезено по "Дороге жизни"</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: flex-start; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light);">
+                        <div style="background-color: var(--accent-red); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                            <i class="fas fa-snowflake"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--text-dark);">-35°C в кабине</div>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Работали в экстремальных условиях</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: flex-start; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light);">
+                        <div style="background-color: var(--accent-red); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                            <i class="fas fa-bomb"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--text-dark);">Под постоянными обстрелами</div>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Каждый рейс — смертельный риск</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: flex-start;">
+                        <div style="background-color: var(--accent-red); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--text-dark);">1941-1943 гг.</div>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Период работы ледовой трассы</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Воспоминания водителя -->
+                <div style="margin-top: 25px; padding: 15px; background-color: rgba(139, 0, 0, 0.1); border-radius: 5px; border-left: 4px solid var(--accent-red);">
+                    <div style="font-size: 0.95rem; color: var(--text-dark); font-style: italic; margin-bottom: 10px;">
+                        Лед трещал, машины тонули, шоферы гибли, но «полуторки» шли. Каждая доставленная тонна хлеба — это сотни спасенных жизней.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Инфографика -->
+            <div style="background-color: var(--bg-medium); padding: 30px; border-radius: 5px; box-shadow: 0 5px 15px var(--shadow-medium);">
+                <h3 style="color: var(--accent-red); margin-bottom: 20px; text-align: center; font-size: 1.4rem;">Цифры Дороги жизни</h3>
+                
+                <div style="margin-top: 25px; padding: 15px; background-color: rgba(139, 0, 0, 0.1); border-radius: 5px; border-left: 4px solid var(--accent-red);">
+                    <div style="font-size: 0.95rem; color: var(--text-dark); font-style: italic;">
+                        "Дорога жизни" работала с 12 сентября 1941 по март 1943 года. Каждая поездка была смертельным риском — под обстрелами, по тонкому льду, в мороз до -40°C.
+                    </div>
+                </div>
+                
+                <!-- Цифры и статистика -->
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 25px;">
+                    <div style="text-align: center; padding: 15px; background-color: var(--bg-light); border-radius: 5px;">
+                        <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-red);">≈ 1,5 млн тонн</div>
+                        <div style="font-size: 0.9rem; color: var(--text-light); margin-top: 5px;">Продуктов доставлено в город</div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 15px; background-color: var(--bg-light); border-radius: 5px;">
+                        <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-red);">≈ 1,4 млн</div>
+                        <div style="font-size: 0.9rem; color: var(--text-light); margin-top: 5px;">Людей эвакуировано из Ленинграда</div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 15px; background-color: var(--bg-light); border-radius: 5px;">
+                        <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-red);">≈ 300 тыс. тонн</div>
+                        <div style="font-size: 0.9rem; color: var(--text-light); margin-top: 5px;">Медикаментов и оборудования</div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 15px; background-color: var(--bg-light); border-radius: 5px;">
+                        <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-red);">≈ 500 км</div>
+                        <div style="font-size: 0.9rem; color: var(--text-light); margin-top: 5px;">Протяженность ледовой трассы</div>
+                    </div>
+                </div>
+                
+                <!-- Дополнительные факты -->
+                <div style="margin-top: 25px;">
+                    <h4 style="color: var(--text-dark); margin-bottom: 15px; font-size: 1.1rem;">Как это работало:</h4>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+                        <div style="display: flex; align-items: flex-start;">
+                            <div style="background-color: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; font-size: 0.8rem;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--text-dark);">Толщина льда контролировалась ежедневно</div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start;">
+                            <div style="background-color: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; font-size: 0.8rem;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--text-dark);">Каждая машина везла не более 2-3 тонн груза</div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start;">
+                            <div style="background-color: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; font-size: 0.8rem;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--text-dark);">Движение было круглосуточным, в любую погоду</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- НОВЫЙ ЗАВЕРШАЮЩИЙ РАЗДЕЛ -->
+    <section class="conclusion-section" id="conclusion">
+        <div class="conclusion-content">
+            <div class="main-quote">
+                <div class="main-quote-text">Сколько может выдержать человек? Гораздо больше, чем ему кажется. Человек может много, может все и еще столько же</div>
+                <div class="quote-author">Даниил Гранин</div>
+            </div>
+            
+            <div class="conclusion-text">
+                <div class="conclusion-block">
+                    <p class="conclusion-paragraph">
+                        <span class="conclusion-highlight">Блокадный Ленинград не умер. Он выжил.</span><br><br>
+                        И главными героями этой победы были не только солдаты, но и врачи, медсёстры, санитарки, доноры, учёные — все, кто боролся за жизнь в «смертное время».
+                    </p>
+                </div>
+                
+                <div class="conclusion-final">
+                    Их подвиг — это не только история войны.<br>
+                    Это история о том, что даже в кромешной тьме можно оставаться человеком.
+                </div>
+                <div class="memory-message">
+                    Память жива, пока живёт история.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <!-- Добавленные ссылки -->
+        <div style="margin-bottom: 30px; text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                <a href="https://milmed.spb.ru/" 
+                target="_blank"
+                style="display: flex; align-items: center; gap: 8px; 
+                        color: var(--accent-red); text-decoration: none; font-size: 1rem;
+                        padding: 10px 20px; border: 1px solid var(--accent-red); border-radius: 5px;
+                        transition: all 0.3s;"
+                onmouseover="this.style.backgroundColor='var(--accent-red)'; this.style.color='white';"
+                onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--accent-red)'">
+                    <i class="fas fa-university"></i>
+                    <span>Военно-медицинский музей</span>
+                </a>
+                
+                <a href="https://www.groupmmc.ru/upload/iblock/9d4/puy9gtjt9zwg4de62ua45qba72nbkkmv.pdf" 
+                target="_blank"
+                style="display: flex; align-items: center; gap: 8px; 
+                        color: var(--accent-red); text-decoration: none; font-size: 1rem;
+                        padding: 10px 20px; border: 1px solid var(--accent-red); border-radius: 5px;
+                        transition: all 0.3s;"
+                onmouseover="this.style.backgroundColor='var(--accent-red)'; this.style.color='white';"
+                onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--accent-red)'">
+                    <i class="fas fa-book-open"></i>
+                    <span>Дневник Фаины Прусовой</span>
+                </a>
+            </div>
+        </div>
+        
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+            <p>Все материалы основаны на дневнике Фаины Прусовой, архивных документах Военно-медицинского музея, исследованиях блокадной медицины и свидетельствах выживших.</p>
+        </div>
+    </footer>
+
+    <!-- OpenLayers JS -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@v7.5.1/dist/ol.js" type="text/javascript"></script>
+
+    <script>
+        // Прокрутка к секциям
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Данные для меток на карте
+        // Данные для меток на карте
+        const mapMarkers = [
+            {
+                id: 1,
+                title: "Дом Фаины Прусовой",
+                coordinates: [30.3318, 59.9441],
+                content: `
+                    <div class="ol-popup-title">Марсово поле, угол Мойки</div>
+                    <div class="ol-popup-content">
+                        Здесь стоял дом Фаины Прусовой. 29 октября 1941 года в него попали три бомбы. 
+                        Она пишет: «Иду домой, а дом разрушен. Остались изуродованные стены... 
+                        Как же мы без подушек проживем?» В первой мысли после утраты всего — 
+                        забота о быте, чтобы не сойти с ума.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Иду домой, а дом разрушен. Остались изуродованные стены...»
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "Больница им. Софьи Перовской",
+                coordinates: [30.3220, 59.9366],
+                content: `
+                    <div class="ol-popup-title">Больница им. Софьи Перовской</div>
+                    <div class="ol-popup-content">
+                        Здесь оперировали при свете коптилки. Хирург Фёдор Углов мог сказать: 
+                        «Дайте лезвие для бритвы», если скальпель упал на пол. 
+                        Температура в операционной была чуть выше, чем на улице. 
+                        Руки коченели, но разрез должен был быть идеальным.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Тогда дайте лезвие для безопасной бритвы, но скорее!»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Малая Конюшенная ул., 8
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "Нева у Дворцового моста",
+                coordinates: [30.3085, 59.9413],
+                content: `
+                    <div class="ol-popup-title">Нева у Дворцового моста</div>
+                    <div class="ol-popup-content">
+                        Сюда ходили за водой. Прорубить лёд ослабевшими руками, 
+                        зачерпнуть ведро, протащить его по обледенелой набережной обратно. 
+                        Каждый поход за водой — подвиг. В этой воде был песок, осколки, 
+                        иногда — кровь.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Воды не было — ходила на Неву с бидончиками.»
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "Театр музыкальной комедии",
+                coordinates: [30.3320, 59.9355],
+                content: `
+                    <div class="ol-popup-title">Театр музыкальной комедии</div>
+                    <div class="ol-popup-content">
+                        В тяжелые дни блокады театр не прекращал свою работу. Артисты формировали 
+                        концертные бригады и выступали перед бойцами в частях, на вокзалах, на 
+                        сборных пунктах.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Пьесы и оперетты вызывали у зрителей на глазах слёзы, были шквалы оваций.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Итальянская ул., 13
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "Филармония имени Д. Д. Шостаковича",
+                coordinates: [30.3318, 59.9367],
+                content: `
+                    <div class="ol-popup-title">Филармония имени Д. Д. Шостаковича</div>
+                    <div class="ol-popup-content">
+                        Старейшая филармония России. Здесь 9 августа 1942 года оркестр Ленинградского 
+                        радиокомитета под управлением дирижера К. И. Элиасберга исполнил Седьмую 
+                        (Ленинградскую) симфонию Д. Д. Шостаковича.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «9 августа 1942 года здесь была исполнена Седьмая (Ленинградская) симфония Д. Д. Шостаковича.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Михайловская ул., 2/9
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "Дом Тани Савичевой",
+                coordinates: [30.2845, 59.9418],
+                content: `
+                    <div class="ol-popup-title">Дом Тани Савичевой</div>
+                    <div class="ol-popup-content">
+                        В этом доме жила Таня Савичева, одиннадцатилетняя девочка, чей дневник стал 
+                        символом трагедии блокадного Ленинграда.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Савичевы умерли. Умерли все. Осталась одна Таня.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: 2-я линия Васильевского острова, 13/6
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "Блокадный репродуктор",
+                coordinates: [30.3322, 59.9362],
+                content: `
+                    <div class="ol-popup-title">Блокадный репродуктор</div>
+                    <div class="ol-popup-content">
+                        Здесь на углу Невского проспекта и Малой Садовой улицы находился один из 
+                        1500 блокадных репродукторов.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «В дни героической обороны Ленинграда жители блокадного города слушали здесь сообщения о событиях на фронте.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Невский пр., 54/3
+                    </div>
+                `
+            },
+            {
+                id: 8,
+                title: "Блокадная булочная",
+                coordinates: [30.3170, 59.9635],
+                content: `
+                    <div class="ol-popup-title">Блокадная булочная</div>
+                    <div class="ol-popup-content">
+                        На Каменноостровском проспекте во время блокады работала булочная. Здесь 
+                        выдавали те самые 125 "блокадных грамм" хлеба в день для иждивенцев.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «125 "блокадных грамм" — с огнём и кровью пополам.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Каменноостровский пр., 29
+                    </div>
+                `
+            },
+            {
+                id: 9,
+                title: "Роддом на Фурштатской",
+                coordinates: [30.3705, 59.9476],
+                content: `
+                    <div class="ol-popup-title">Роддом на Фурштатской</div>
+                    <div class="ol-popup-content">
+                        Единственный роддом, который работал все годы блокады. В то время как другие 
+                        роддома были переоборудованы под госпитали, здесь продолжали принимать роды.
+                    </div>
+                    <div class="ol-popup-quote">
+                        «Женщины в блокадном Ленинграде не просто выживали, но и дарили новую жизнь.»
+                    </div>
+                    <div class="ol-popup-coords">
+                        Адрес: Фурштатская ул., 36А
+                    </div>
+                `
+            }
+        ];
+
+        // Инициализация карты OpenLayers
+        function initMap() {
+            try {
+                // Создаем карту
+                const map = new ol.Map({
+                    target: 'interactive-map',
+                    layers: [
+                        new ol.layer.Tile({
+                            source: new ol.source.OSM()
+                        })
+                    ],
+                    view: new ol.View({
+                        center: ol.proj.fromLonLat([30.315, 59.94]),
+                        zoom: 13
+                    })
+                });
+
+                // Создаем векторный слой для маркеров
+                const vectorSource = new ol.source.Vector();
+                const vectorLayer = new ol.layer.Vector({
+                    source: vectorSource,
+                    style: new ol.style.Style({
+                        image: new ol.style.Circle({
+                            radius: 8,
+                            fill: new ol.style.Fill({
+                                color: 'rgba(139, 0, 0, 0.8)'
+                            }),
+                            stroke: new ol.style.Stroke({
+                                color: '#ffffff',
+                                width: 2
+                            })
+                        })
+                    })
+                });
+                map.addLayer(vectorLayer);
+
+                // Добавляем метки
+                mapMarkers.forEach(marker => {
+                    const feature = new ol.Feature({
+                        geometry: new ol.geom.Point(ol.proj.fromLonLat(marker.coordinates))
+                    });
+                    feature.setProperties({
+                        content: marker.content,
+                        title: marker.title
+                    });
+                    vectorSource.addFeature(feature);
+                });
+
+                // Создаем всплывающее окно
+                const popupElement = document.getElementById('popup');
+                const popupContent = document.getElementById('popup-content');
+                const popupCloser = document.getElementById('popup-closer');
+
+                const popupOverlay = new ol.Overlay({
+                    element: popupElement,
+                    positioning: 'bottom-center',
+                    stopEvent: false,
+                    offset: [0, -10]
+                });
+                map.addOverlay(popupOverlay);
+
+                // Обработчик клика по карте
+                map.on('click', function(evt) {
+                    const feature = map.forEachFeatureAtPixel(evt.pixel, function(feature) {
+                        return feature;
+                    });
+                    
+                    if (feature) {
+                        const content = feature.get('content');
+                        popupContent.innerHTML = content;
+                        popupOverlay.setPosition(evt.coordinate);
+                        popupElement.style.display = 'block';
+                    } else {
+                        popupElement.style.display = 'none';
+                    }
+                });
+
+                // Закрытие всплывающего окна
+                popupCloser.onclick = function(e) {
+                    e.preventDefault();
+                    popupElement.style.display = 'none';
+                    return false;
+                };
+
+                // Кнопка сброса вида
+                document.getElementById('reset-view').addEventListener('click', function() {
+                    map.getView().setCenter(ol.proj.fromLonLat([30.315, 59.94]));
+                    map.getView().setZoom(13);
+                });
+
+                // Кнопка показа всех меток
+                document.getElementById('show-all').addEventListener('click', function() {
+                    const extent = vectorSource.getExtent();
+                    map.getView().fit(extent, {
+                        padding: [50, 50, 50, 50],
+                        duration: 1000
+                    });
+                });
+
+                // Добавляем обработчик изменения размера карты
+                map.updateSize();
+
+                console.log('Карта успешно инициализирована');
+                return map;
+            } catch (error) {
+                console.error('Ошибка инициализации карты:', error);
+                // Если карта не загружается, показываем сообщение
+                const mapContainer = document.getElementById('interactive-map');
+                mapContainer.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; background-color: var(--bg-light); color: var(--text-dark); padding: 20px; text-align: center;">
+                        <div style="font-size: 3rem; color: var(--accent-red); margin-bottom: 20px;">
+                            <i class="fas fa-map"></i>
+                        </div>
+                        <h3 style="color: var(--accent-red); margin-bottom: 15px;">Карта исторических мест блокады</h3>
+                        <p style="margin-bottom: 10px;">К сожалению, карта не может быть загружена в данный момент.</p>
+                        <p>Но вы можете ознакомиться с ключевыми местами:</p>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Дом Фаины Прусовой - Марсово поле, угол Мойки</li>
+                            <li>Больница им. Софьи Перовской - Малая Конюшенная ул., 8</li>
+                            <li>Дом Тани Савичевой - 2-я линия Васильевского острова, 13/6</li>
+                        </ul>
+                    </div>
+                `;
+                return null;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            timelineItems.forEach(item => {
+                observer.observe(item);
+            });
+            
+            // Эмуляция аудиоплеера
+            window.playAudio = function(audioId) {
+                const button = event.target.closest('.play-btn');
+                const icon = button.querySelector('i');
+                
+                if (icon.classList.contains('fa-play')) {
+                    icon.classList.remove('fa-play');
+                    icon.classList.add('fa-pause');
+                    alert("В реальном проекте здесь бы воспроизводилась аудиозапись дневника");
+                } else {
+                    icon.classList.remove('fa-pause');
+                    icon.classList.add('fa-play');
+                }
+            }
+            
+            // Добавляем класс visible к первым элементам таймлайна
+            setTimeout(() => {
+                timelineItems[0].classList.add('visible');
+                timelineItems[1].classList.add('visible');
+            }, 300);
+
+            // Слайдер цитат
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.dot');
+
+            // Добавляем data-slide атрибуты для точек
+            dots.forEach((dot, index) => {
+                dot.setAttribute('data-slide', index);
+            });
+
+            function showSlide(n) {
+                slides.forEach(slide => slide.classList.remove('active'));
+                dots.forEach(dot => dot.classList.remove('active'));
+                
+                currentSlide = n;
+                slides[currentSlide].classList.add('active');
+                dots[currentSlide].classList.add('active');
+            }
+
+            // Автоматическая смена слайдов
+            let slideInterval = setInterval(() => {
+                let nextSlide = (currentSlide + 1) % slides.length;
+                showSlide(nextSlide);
+            }, 5000);
+
+            // Клик по точкам
+            dots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    clearInterval(slideInterval);
+                    showSlide(parseInt(this.getAttribute('data-slide')));
+                    // Перезапускаем автопрокрутку
+                    slideInterval = setInterval(() => {
+                        let nextSlide = (currentSlide + 1) % slides.length;
+                        showSlide(nextSlide);
+                    }, 5000);
+                });
+            });
+
+            // Счетчик символов для письма
+            const letterTextarea = document.getElementById('future-letter');
+            const charCount = document.getElementById('char-count');
+
+            if (letterTextarea) {
+                letterTextarea.addEventListener('input', function() {
+                    const length = this.value.length;
+                    charCount.textContent = length;
+                    
+                    if (length > 280) {
+                        charCount.style.color = 'var(--accent-red)';
+                    } else if (length > 200) {
+                        charCount.style.color = 'var(--text-light)';
+                    } else {
+                        charCount.style.color = 'var(--text-lighter)';
+                    }
+                });
+            }
+
+            // Анимация появления для тяжелого контента
+            const heavyElements = document.querySelectorAll('.diary-entry, .timeline-item, .stat-card, .story-card, .section, .map-section');
+            
+            const heavyObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInSlow 1.5s ease forwards';
+                        entry.target.style.opacity = '1';
+                        heavyObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            heavyElements.forEach(element => {
+                if (!element.classList.contains('visible')) {
+                    element.style.opacity = '0';
+                    heavyObserver.observe(element);
+                }
+            });
+
+            // Инициализируем карту OpenLayers после загрузки страницы
+            setTimeout(initMap, 500);
+        });
+
+        // Функция для показа 3D модели полуторки
+        function show3DModel() {
+            alert("В реальном проекте здесь открывалась бы интерактивная 3D модель санитарной 'полуторки' ГАЗ-АА\n\nВы могли бы:\n• Осмотреть автомобиль со всех сторон\n• Увидеть интерьер санитарного отсека\n• Прочитать информацию о его истории\n• Узнать о водителях, которые рисковали жизнями");
+            
+            // В реальном проекте:
+            // 1. Открывается модальное окно с 3D моделью
+            // 2. Используется библиотека Three.js или аналогичная
+            // 3. Пользователь может вращать, приближать модель
+            // 4. Есть информационные точки на модели
+        }
+
+        // Функция отправки письма
+        function sendLetter() {
+            const letter = document.getElementById('future-letter').value.trim();
+            const sendButton = document.querySelector('.send-letter-btn');
+            const successMessage = document.getElementById('success-message');
+            
+            if (letter.length === 0) {
+                alert('Пожалуйста, напишите ваше письмо.');
+                return;
+            }
+            
+            // Показываем анимацию
+            sendButton.style.display = 'none';
+            successMessage.style.display = 'block';
+            
+            // В реальном проекте здесь была бы отправка на сервер
+            console.log('Письмо отправлено:', letter);
+            
+            // Очищаем поле через 5 секунд
+            setTimeout(() => {
+                document.getElementById('future-letter').value = '';
+                document.getElementById('char-count').textContent = '0';
+                document.getElementById('char-count').style.color = 'var(--text-lighter)';
+                successMessage.style.display = 'none';
+                sendButton.style.display = 'flex';
+            }, 5000);
+        }
+    </script>
+    <script>
+        // Добавьте этот скрипт для управления видео
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('blockade-video');
+            const overlay = document.getElementById('video-overlay');
+            
+            if (video && overlay) {
+                // Клик по оверлею для запуска видео
+                overlay.addEventListener('click', function() {
+                    video.play();
+                    overlay.style.opacity = '0';
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                    }, 500);
+                });
+                
+                // Пауза видео показывает оверлей
+                video.addEventListener('pause', function() {
+                    overlay.style.display = 'flex';
+                    overlay.style.opacity = '1';
+                });
+                
+                // Автоподгонка размера при изменении окна
+                window.addEventListener('resize', function() {
+                    video.style.height = '100%';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
